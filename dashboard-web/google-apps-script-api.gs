@@ -7,6 +7,11 @@
  */
 
 function doGet(e) {
+  const expectedToken = PropertiesService.getScriptProperties().getProperty('DASHBOARD_SESSION_SECRET');
+  if (!expectedToken || !e.parameter || e.parameter.token !== expectedToken) {
+    return ContentService.createTextOutput(JSON.stringify({ error: 'Không được phép truy cập dữ liệu Dashboard.' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   const timezone = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
   const warnings = [];
   const tasks = getSheetTasks_(timezone);
