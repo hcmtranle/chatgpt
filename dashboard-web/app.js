@@ -38,7 +38,7 @@ function render(){
   const statuses=['Chưa bắt đầu','Đang thực hiện','Chờ phản hồi','Hoàn thành'];
   $('#status-chart').innerHTML=chartRows(statuses.map(label=>[label,tasks.filter(t=>t.status===label).length]));
   $('#owner-chart').innerHTML=chartRows(['Thầy','Cô','Cả hai'].map(label=>[label,active.filter(t=>t.owner===label).length]));
-  renderPriority(active); renderCalendar(); renderGoals();
+  renderPriority(active); renderCalendar(); renderGoogleTasks(); renderGoals();
 }
 function renderPriority(active){
   const prioritized=[...active].sort((a,b)=>Number(isLate(b))-Number(isLate(a))||a.dueDate.localeCompare(b.dueDate)).slice(0,4);
@@ -50,6 +50,18 @@ function renderCalendar(){
   for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);const iso=d.toISOString().slice(0,10);const events=tasks.filter(t=>t.dueDate===iso).slice(0,2);const calendar=calendarEvents.filter(e=>e.start?.slice(0,10)===iso).slice(0,2);days.push(`<div class="day ${iso===today()?'today':''}"><div class="day-top"><span>${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${d.getDate()}</b></div>${events.map(t=>`<div class="day-event">${escapeHtml(t.name)}</div>`).join('')}${calendar.map(e=>`<div class="day-event calendar">${escapeHtml(e.title)}</div>`).join('')}</div>`)}
   $('#week-calendar').innerHTML=days.join('');
   $('#sync-summary').textContent = calendarEvents.length || googleTasks.length ? `Đã đọc ${calendarEvents.length} sự kiện Calendar và ${googleTasks.length} nhiệm vụ Google Tasks.` : 'Lịch đang hiển thị các hạn công việc từ Google Sheets.';
+}
+function renderGoogleTasks(){
+  const list = $('#google-tasks-list');
+  const count = $('#google-tasks-summary');
+  if (!googleTasks.length) {
+    count.textContent = 'Chưa có dữ liệu';
+    list.innerHTML = '<p class="hint">Bấm Đồng bộ để hiển thị các việc chưa hoàn thành từ Google Tasks.</p>';
+    return;
+  }
+  count.textContent = `${googleTasks.length} việc đang mở`;
+  const ordered = [...googleTasks].sort((a,b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
+  list.innerHTML = ordered.map(task => `<article class="google-task-item"><div class="google-task-check">✓</div><div><b>${escapeHtml(task.title)}</b><p>${escapeHtml(task.list || 'Google Tasks')}${task.notes ? ` · ${escapeHtml(task.notes)}` : ''}</p></div><span class="date-badge">${task.dueDate ? fmt(task.dueDate) : 'Chưa đặt hạn'}</span></article>`).join('');
 }
 function renderGoals(){
   $('#goal-list').innerHTML=monthlyGoals.map(g=>`<div class="goal-item"><div class="goal-row"><b>${g.name}</b><span>${g.progress}%</span></div><div class="goal-track"><i style="width:${g.progress}%"></i></div><div class="priority-meta">${g.owner}</div></div>`).join('');
