@@ -10,7 +10,7 @@
   <body>
     <aside class="sidebar">
       <div class="brand"><span class="brand-mark">HT</span><div><b>Cô Hương & Thầy Tạo</b><small>Không gian điều hành</small></div></div>
-      <nav><a class="active" href="#overview">Tổng quan</a><a href="#focus">Việc ưu tiên</a><a href="#week">Lịch tuần</a><a href="#google-tasks">Google Tasks</a><a href="#goals">Mục tiêu tháng</a></nav>
+      <nav><a class="active" href="#overview">Tổng quan</a><a href="#focus">Việc ưu tiên</a><a href="#week">Lịch tuần</a><a href="#google-tasks">Google Tasks</a><a href="#gmail">Gmail</a><a href="#goals">Mục tiêu tháng</a></nav>
       <div class="sidebar-note"><span>TRẠNG THÁI HÔM NAY</span><strong id="sidebar-message">Đang cập nhật</strong></div>
     </aside>
     <div class="app-shell">
@@ -30,6 +30,7 @@
           <article id="week" class="panel week-panel"><div class="panel-heading"><div><p class="section-kicker">THỜI GIAN</p><h2>Nhịp làm việc tuần này</h2></div></div><div id="week-calendar" class="week-calendar"></div><div class="calendar-legend"><span><i class="dot blue-dot"></i>Công việc</span><span><i class="dot green-dot"></i>Google Calendar</span><span><i class="dot amber-dot"></i>Đến hạn</span></div><p class="sync-summary" id="sync-summary"></p></article>
         </section>
         <section id="google-tasks" class="panel google-tasks-panel"><div class="panel-heading"><div><p class="section-kicker">GOOGLE TASKS</p><h2>Việc cần làm trên Google</h2></div><span id="google-tasks-summary" class="source-count">Chưa đồng bộ</span></div><div id="google-tasks-list" class="google-tasks-list"></div></section>
+        <section id="gmail" class="panel gmail-panel"><div class="panel-heading"><div><p class="section-kicker">GMAIL CÔNG VIỆC</p><h2>Thư cần xử lý</h2></div><a class="open-service" href="https://mail.google.com" target="_blank" rel="noopener">Mở Gmail ↗</a></div><div class="gmail-metric"><b id="gmail-unread-count">—</b><span>thư chưa đọc trong Hộp thư đến</span></div><div id="gmail-list" class="gmail-list"><p class="hint">Bấm Đồng bộ để xem thư cần xử lý.</p></div></section>
         <section class="analytics-grid">
           <article class="panel"><div class="panel-heading"><div><p class="section-kicker">TIẾN ĐỘ</p><h2>Trạng thái công việc</h2></div></div><div class="donut-wrap"><div class="donut" id="status-donut"><b id="donut-value">0%</b><small>hoàn thành</small></div><div class="chart-list" id="status-chart"></div></div></article>
           <article class="panel"><div class="panel-heading"><div><p class="section-kicker">PHÂN CÔNG</p><h2>Khối lượng còn lại</h2></div></div><div class="owner-chart" id="owner-chart"></div><p class="hint">Cân đối người phụ trách trước khi thêm việc mới.</p></article>

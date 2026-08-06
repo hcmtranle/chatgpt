@@ -12,6 +12,7 @@ function doGet(e) {
   const tasks = getSheetTasks_(timezone);
   let calendarEvents = [];
   let googleTasks = [];
+  let gmailDigest = { unreadCount: 0, messages: [] };
 
   try { calendarEvents = getCalendarEvents_(timezone); }
   catch (error) { warnings.push(`Không đọc được Google Calendar: ${error.message}`); }
@@ -19,11 +20,15 @@ function doGet(e) {
   try { googleTasks = getGoogleTasks_(timezone); }
   catch (error) { warnings.push(`Không đọc được Google Tasks: ${error.message}`); }
 
+  try { gmailDigest = getGmailDigest_(timezone); }
+  catch (error) { warnings.push(`Không đọc được Gmail: ${error.message}`); }
+
   return ContentService
     .createTextOutput(JSON.stringify({
       tasks,
       calendarEvents,
       googleTasks,
+      gmailDigest,
       generatedAt: Utilities.formatDate(new Date(), timezone, "yyyy-MM-dd'T'HH:mm:ssXXX"),
       warnings,
     }))
@@ -76,4 +81,25 @@ function getGoogleTasks_(timezone) {
     }));
   });
   return result;
+}
+
+function getGmailDigest_(timezone) {
+  const query = 'in:inbox (is:unread OR is:important) newer_than:30d';
+  const threads = GmailApp.search(query, 0, 20);
+  return {
+    unreadCount: GmailApp.getInboxUnreadCount(),
+    messages: threads.map(thread => {
+      const messages = thread.getMessages();
+      const message = messages[messages.length - 1];
+      return {
+        id: thread.getId(),
+        subject: message.getSubject() || '(Không có tiêu đề)',
+        from: message.getFrom() || '',
+        date: Utilities.formatDate(message.getDate(), timezone, "yyyy-MM-dd'T'HH:mm"),
+        unread: message.isUnread(),
+        important: thread.isImportant(),
+        url: `https://mail.google.com/mail/u/0/#all/${thread.getId()}`,
+      };
+    }),
+  };
 }

@@ -14,6 +14,7 @@ const monthlyGoals = [
 let tasks = JSON.parse(localStorage.getItem('dashboard-tasks') || 'null') || sampleTasks;
 let calendarEvents = [];
 let googleTasks = [];
+let gmailDigest = { unreadCount: 0, messages: [] };
 const $ = s => document.querySelector(s);
 const today = () => new Date().toISOString().slice(0,10);
 const in7 = () => { const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10); };
@@ -38,7 +39,7 @@ function render(){
   const statuses=['Chưa bắt đầu','Đang thực hiện','Chờ phản hồi','Hoàn thành'];
   $('#status-chart').innerHTML=chartRows(statuses.map(label=>[label,tasks.filter(t=>t.status===label).length]));
   $('#owner-chart').innerHTML=chartRows(['Thầy','Cô','Cả hai'].map(label=>[label,active.filter(t=>t.owner===label).length]));
-  renderPriority(active); renderCalendar(); renderGoogleTasks(); renderGoals();
+  renderPriority(active); renderCalendar(); renderGoogleTasks(); renderGmailDigest(); renderGoals();
 }
 function renderPriority(active){
   const prioritized=[...active].sort((a,b)=>Number(isLate(b))-Number(isLate(a))||a.dueDate.localeCompare(b.dueDate)).slice(0,4);
@@ -63,6 +64,17 @@ function renderGoogleTasks(){
   const ordered = [...googleTasks].sort((a,b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
   list.innerHTML = ordered.map(task => `<article class="google-task-item"><div class="google-task-check">✓</div><div><b>${escapeHtml(task.title)}</b><p>${escapeHtml(task.list || 'Google Tasks')}${task.notes ? ` · ${escapeHtml(task.notes)}` : ''}</p></div><span class="date-badge">${task.dueDate ? fmt(task.dueDate) : 'Chưa đặt hạn'}</span></article>`).join('');
 }
+function renderGmailDigest(){
+  const list = $('#gmail-list');
+  const unread = Number(gmailDigest.unreadCount || 0);
+  $('#gmail-unread-count').textContent = unread;
+  const messages = Array.isArray(gmailDigest.messages) ? gmailDigest.messages : [];
+  if (!messages.length) {
+    list.innerHTML = '<p class="hint">Không có thư chưa đọc hoặc thư quan trọng trong 30 ngày gần đây.</p>';
+    return;
+  }
+  list.innerHTML = messages.map(message => `<a class="gmail-item ${message.unread ? 'unread' : ''}" href="${escapeHtml(message.url)}" target="_blank" rel="noopener"><span class="gmail-dot ${message.important ? 'important' : ''}"></span><span><b>${escapeHtml(message.subject)}</b><small>${escapeHtml(message.from)}</small></span><time>${new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(message.date))}</time></a>`).join('');
+}
 function renderGoals(){
   $('#goal-list').innerHTML=monthlyGoals.map(g=>`<div class="goal-item"><div class="goal-row"><b>${g.name}</b><span>${g.progress}%</span></div><div class="goal-track"><i style="width:${g.progress}%"></i></div><div class="priority-meta">${g.owner}</div></div>`).join('');
 }
@@ -73,7 +85,7 @@ $('#task-form').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')r
 ['#search','#owner-filter','#status-filter'].forEach(s=>$(s).addEventListener('input',render));
 $('#export-btn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks},null,2)],{type:'application/json'}));a.download='dashboard-data.json';a.click()};
 $('#import-input').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.tasks))throw Error();tasks=data.tasks;save();render()}catch{alert('Tệp dữ liệu không hợp lệ.')}};
-$('#sync-btn').onclick=async()=>{try{const r=await fetch('/api/dashboard');if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.tasks))throw Error();tasks=data.tasks;calendarEvents=Array.isArray(data.calendarEvents)?data.calendarEvents:[];googleTasks=Array.isArray(data.googleTasks)?data.googleTasks:[];save();$('#data-status').textContent=data.warnings?.length?'Đồng bộ xong — cần hoàn tất một số quyền Google':'Đã đồng bộ Google Sheets, Calendar và Tasks';render()}catch{$('#data-status').textContent='Chưa kết nối Google — đang dùng dữ liệu cục bộ';}};
+$('#sync-btn').onclick=async()=>{try{const r=await fetch('/api/dashboard');if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.tasks))throw Error();tasks=data.tasks;calendarEvents=Array.isArray(data.calendarEvents)?data.calendarEvents:[];googleTasks=Array.isArray(data.googleTasks)?data.googleTasks:[];gmailDigest=data.gmailDigest && typeof data.gmailDigest==='object'?data.gmailDigest:{unreadCount:0,messages:[]};save();$('#data-status').textContent=data.warnings?.length?'Đồng bộ xong — cần hoàn tất một số quyền Google':'Đã đồng bộ Google Sheets, Calendar, Tasks và Gmail';render()}catch{$('#data-status').textContent='Chưa kết nối Google — đang dùng dữ liệu cục bộ';}};
 $('#show-all-btn').onclick=()=>{ $('#search').value=''; $('#owner-filter').value=''; $('#status-filter').value=''; render(); document.querySelector('.task-panel').scrollIntoView({behavior:'smooth'}); };
 const now = new Date();
 $('#today-label').textContent = now.toLocaleDateString('vi-VN', { weekday:'long', day:'2-digit', month:'long', year:'numeric' }).toUpperCase();
