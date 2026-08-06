@@ -15,6 +15,7 @@ let tasks = JSON.parse(localStorage.getItem('dashboard-tasks') || 'null') || sam
 let calendarEvents = [];
 let googleTasks = [];
 let gmailDigest = { unreadCount: 0, messages: [] };
+let insights = null;
 const $ = s => document.querySelector(s);
 const today = () => new Date().toISOString().slice(0,10);
 const in7 = () => { const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10); };
@@ -75,6 +76,21 @@ function renderGmailDigest(){
   }
   list.innerHTML = messages.map(message => `<a class="gmail-item ${message.unread ? 'unread' : ''}" href="${escapeHtml(message.url)}" target="_blank" rel="noopener"><span class="gmail-dot ${message.important ? 'important' : ''}"></span><span><b>${escapeHtml(message.subject)}</b><small>${escapeHtml(message.from)}</small></span><time>${new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(message.date))}</time></a>`).join('');
 }
+function renderInsights(){
+  const empty = '<p class="hint">Chưa có dữ liệu. Bấm Cập nhật sau khi đăng nhập.</p>';
+  if (!insights) { $('#trend-list').innerHTML=empty; $('#video-list').innerHTML=empty; $('#paper-list').innerHTML=empty; $('#social-list').innerHTML=empty; $('#coin-table').innerHTML=empty; $('#stock-table').innerHTML=empty; return; }
+  const links = entries => entries.length ? entries.map(item => `<a class="source-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.publisher || 'Nguồn web')} · Tít gợi ý: ${escapeHtml(item.title)}</small><span>Đọc nguồn ↗</span></a>`).join('') : empty;
+  $('#trend-list').innerHTML=links(insights.headlines || []);
+  $('#video-list').innerHTML=links(insights.videoIdeas || []);
+  $('#paper-list').innerHTML=(insights.papers || []).length ? insights.papers.map(item=>`<a class="source-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.publisher)} ${item.year ? `· ${item.year}` : ''}</small><span>Đọc DOI ↗</span></a>`).join('') : empty;
+  $('#social-list').innerHTML=(insights.social || []).map(([name,url,icon])=>`<a class="social-link" href="${escapeHtml(url)}" target="_blank" rel="noopener"><i>${icon}</i>${escapeHtml(name)}<span>Tìm nội dung ↗</span></a>`).join('') || empty;
+  $('#coin-table').innerHTML=(insights.coins || []).map(coin=>`<a class="market-row" href="${escapeHtml(coin.url)}" target="_blank" rel="noopener"><b>${coin.symbol}</b><span>$${Number(coin.price).toLocaleString('en-US',{maximumFractionDigits:2})}</span><em class="${coin.change>=0?'up':'down'}">${coin.change>=0?'▲':'▼'} ${Math.abs(coin.change).toFixed(2)}%</em><small>Mở giá ↗</small></a>`).join('') || empty;
+  $('#stock-table').innerHTML=(insights.stocks || []).map(stock=>`<a class="market-row stock" href="${escapeHtml(stock.url)}" target="_blank" rel="noopener"><b>${escapeHtml(stock.symbol)}</b><span>${escapeHtml(stock.note)}</span><small>Mở dữ liệu sống ↗</small></a>`).join('') || empty;
+}
+async function loadInsights(){
+  const status=$('#insight-status'); status.textContent='Đang cập nhật nguồn công khai…';
+  try { const r=await fetch(`/api/insights?q=${encodeURIComponent($('#insight-topic').value)}`); if(r.status===401){status.textContent='Đăng nhập Dashboard để xem thông tin.';return;} if(!r.ok)throw Error(); insights=await r.json(); status.textContent=`Đã cập nhật ${new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(insights.refreshedAt))}. Mỗi mục có liên kết nguồn.`; renderInsights(); } catch { status.textContent='Không tải được một số nguồn bên ngoài. Thầy thử Cập nhật lại.'; }
+}
 function renderGoals(){
   $('#goal-list').innerHTML=monthlyGoals.map(g=>`<div class="goal-item"><div class="goal-row"><b>${g.name}</b><span>${g.progress}%</span></div><div class="goal-track"><i style="width:${g.progress}%"></i></div><div class="priority-meta">${g.owner}</div></div>`).join('');
 }
@@ -87,9 +103,12 @@ $('#export-btn').onclick=()=>{const a=document.createElement('a');a.href=URL.cre
 $('#import-input').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.tasks))throw Error();tasks=data.tasks;save();render()}catch{alert('Tệp dữ liệu không hợp lệ.')}};
 async function syncDashboard(){try{const r=await fetch('/api/dashboard');if(r.status===401){$('#login-dialog').showModal();return;}if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.tasks))throw Error();tasks=data.tasks;calendarEvents=Array.isArray(data.calendarEvents)?data.calendarEvents:[];googleTasks=Array.isArray(data.googleTasks)?data.googleTasks:[];gmailDigest=data.gmailDigest && typeof data.gmailDigest==='object'?data.gmailDigest:{unreadCount:0,messages:[]};save();$('#data-status').textContent=data.warnings?.length?'Đồng bộ xong — cần hoàn tất một số quyền Google':'Đã đồng bộ Google Sheets, Calendar, Tasks và Gmail';render()}catch{$('#data-status').textContent='Chưa kết nối Google — đang dùng dữ liệu cục bộ';}}
 $('#sync-btn').onclick=syncDashboard;
+$('#refresh-insights').onclick=loadInsights;
+$('#insight-topic').onchange=loadInsights;
 $('#login-form').onsubmit=async event=>{event.preventDefault();const password=$('#dashboard-password').value;const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});if(!r.ok){$('#login-error').textContent='Mật khẩu chưa đúng. Thầy thử lại nhé.';return;}$('#login-error').textContent='';$('#dashboard-password').value='';$('#login-dialog').close();syncDashboard();};
 $('#show-all-btn').onclick=()=>{ $('#search').value=''; $('#owner-filter').value=''; $('#status-filter').value=''; render(); document.querySelector('.task-panel').scrollIntoView({behavior:'smooth'}); };
 const now = new Date();
 $('#today-label').textContent = now.toLocaleDateString('vi-VN', { weekday:'long', day:'2-digit', month:'long', year:'numeric' }).toUpperCase();
 render();
+renderInsights();
 syncDashboard();
