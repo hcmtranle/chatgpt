@@ -12,6 +12,8 @@ const monthlyGoals = [
   { name: 'Theo dõi học sinh cần hỗ trợ', owner: 'Cả hai', progress: 0 },
 ];
 let tasks = JSON.parse(localStorage.getItem('dashboard-tasks') || 'null') || sampleTasks;
+let calendarEvents = [];
+let googleTasks = [];
 const $ = s => document.querySelector(s);
 const today = () => new Date().toISOString().slice(0,10);
 const in7 = () => { const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10); };
@@ -45,8 +47,9 @@ function renderPriority(active){
 function renderCalendar(){
   const todayDate=new Date(); const days=[];
   const monday=new Date(todayDate); monday.setDate(todayDate.getDate()-((todayDate.getDay()+6)%7));
-  for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);const iso=d.toISOString().slice(0,10);const events=tasks.filter(t=>t.dueDate===iso).slice(0,2);days.push(`<div class="day ${iso===today()?'today':''}"><div class="day-top"><span>${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${d.getDate()}</b></div>${events.map(t=>`<div class="day-event">${escapeHtml(t.name)}</div>`).join('')}</div>`)}
+  for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);const iso=d.toISOString().slice(0,10);const events=tasks.filter(t=>t.dueDate===iso).slice(0,2);const calendar=calendarEvents.filter(e=>e.start?.slice(0,10)===iso).slice(0,2);days.push(`<div class="day ${iso===today()?'today':''}"><div class="day-top"><span>${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${d.getDate()}</b></div>${events.map(t=>`<div class="day-event">${escapeHtml(t.name)}</div>`).join('')}${calendar.map(e=>`<div class="day-event calendar">${escapeHtml(e.title)}</div>`).join('')}</div>`)}
   $('#week-calendar').innerHTML=days.join('');
+  $('#sync-summary').textContent = calendarEvents.length || googleTasks.length ? `Đã đọc ${calendarEvents.length} sự kiện Calendar và ${googleTasks.length} nhiệm vụ Google Tasks.` : 'Lịch đang hiển thị các hạn công việc từ Google Sheets.';
 }
 function renderGoals(){
   $('#goal-list').innerHTML=monthlyGoals.map(g=>`<div class="goal-item"><div class="goal-row"><b>${g.name}</b><span>${g.progress}%</span></div><div class="goal-track"><i style="width:${g.progress}%"></i></div><div class="priority-meta">${g.owner}</div></div>`).join('');
@@ -58,7 +61,7 @@ $('#task-form').addEventListener('submit',e=>{if(e.submitter?.value==='cancel')r
 ['#search','#owner-filter','#status-filter'].forEach(s=>$(s).addEventListener('input',render));
 $('#export-btn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks},null,2)],{type:'application/json'}));a.download='dashboard-data.json';a.click()};
 $('#import-input').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.tasks))throw Error();tasks=data.tasks;save();render()}catch{alert('Tệp dữ liệu không hợp lệ.')}};
-$('#sync-btn').onclick=async()=>{try{const r=await fetch('/api/dashboard');if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.tasks))throw Error();tasks=data.tasks;save();$('#data-status').textContent='Đã đồng bộ từ Google Sheets';render()}catch{$('#data-status').textContent='Chưa kết nối Google Sheets — đang dùng dữ liệu cục bộ';}};
+$('#sync-btn').onclick=async()=>{try{const r=await fetch('/api/dashboard');if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.tasks))throw Error();tasks=data.tasks;calendarEvents=Array.isArray(data.calendarEvents)?data.calendarEvents:[];googleTasks=Array.isArray(data.googleTasks)?data.googleTasks:[];save();$('#data-status').textContent=data.warnings?.length?'Đồng bộ xong — cần hoàn tất một số quyền Google':'Đã đồng bộ Google Sheets, Calendar và Tasks';render()}catch{$('#data-status').textContent='Chưa kết nối Google — đang dùng dữ liệu cục bộ';}};
 $('#show-all-btn').onclick=()=>{ $('#search').value=''; $('#owner-filter').value=''; $('#status-filter').value=''; render(); document.querySelector('.task-panel').scrollIntoView({behavior:'smooth'}); };
 const now = new Date();
 $('#today-label').textContent = now.toLocaleDateString('vi-VN', { weekday:'long', day:'2-digit', month:'long', year:'numeric' }).toUpperCase();
