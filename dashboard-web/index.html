@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dashboard công việc của cô và thầy" />
+    <title>Dashboard cô & thầy</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">TRƯỜNG HỌC • GIA ĐÌNH • CÔNG VIỆC</p>
+        <h1>Dashboard cô & thầy</h1>
+        <p class="subtitle" id="data-status">Dữ liệu cục bộ trên thiết bị này</p>
+      </div>
+      <div class="toolbar">
+        <button class="secondary" id="sync-btn">Đồng bộ Google Sheets</button>
+        <button class="secondary" id="export-btn">Xuất dữ liệu</button>
+        <label class="secondary file-label">Nhập dữ liệu<input id="import-input" type="file" accept="application/json" /></label>
+        <button class="primary" id="add-task-btn">+ Thêm công việc</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="metrics" aria-label="Tổng quan công việc">
+        <article><span>Tổng việc</span><strong id="total-count">0</strong></article>
+        <article><span>Đến hạn 7 ngày</span><strong id="soon-count">0</strong></article>
+        <article><span>Quá hạn</span><strong class="danger" id="overdue-count">0</strong></article>
+        <article><span>Tiến độ bình quân</span><strong id="progress-count">0%</strong></article>
+      </section>
+
+      <section class="panel filters">
+        <label>Tìm việc<input id="search" type="search" placeholder="Nhập tên công việc" /></label>
+        <label>Phụ trách<select id="owner-filter"><option value="">Tất cả</option><option>Thầy</option><option>Cô</option><option>Cả hai</option></select></label>
+        <label>Trạng thái<select id="status-filter"><option value="">Tất cả</option><option>Chưa bắt đầu</option><option>Đang thực hiện</option><option>Chờ phản hồi</option><option>Hoàn thành</option></select></label>
+      </section>
+
+      <section class="grid">
+        <article class="panel wide">
+          <div class="panel-heading"><h2>Việc cần chú ý</h2><span id="task-summary"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>Công việc</th><th>Phụ trách</th><th>Hạn</th><th>Ưu tiên</th><th>Trạng thái</th><th>Tiến độ</th></tr></thead><tbody id="task-table"></tbody></table></div>
+        </article>
+        <article class="panel"><h2>Trạng thái công việc</h2><div class="status-chart" id="status-chart"></div></article>
+        <article class="panel"><h2>Việc chưa xong theo phụ trách</h2><div class="owner-chart" id="owner-chart"></div></article>
+      </section>
+    </main>
+
+    <dialog id="task-dialog">
+      <form id="task-form" method="dialog">
+        <div class="dialog-heading"><h2>Thêm công việc</h2><button class="icon" value="cancel" aria-label="Đóng">×</button></div>
+        <label>Công việc<input name="name" required /></label>
+        <div class="two-cols"><label>Phụ trách<select name="owner"><option>Thầy</option><option>Cô</option><option>Cả hai</option></select></label><label>Ưu tiên<select name="priority"><option>Cao</option><option selected>Trung bình</option><option>Thấp</option></select></label></div>
+        <div class="two-cols"><label>Hạn hoàn thành<input name="dueDate" type="date" required /></label><label>Trạng thái<select name="status"><option>Chưa bắt đầu</option><option>Đang thực hiện</option><option>Chờ phản hồi</option><option>Hoàn thành</option></select></label></div>
+        <label>Tiến độ (%)<input name="progress" type="number" min="0" max="100" value="0" required /></label>
+        <div class="dialog-actions"><button class="secondary" value="cancel">Hủy</button><button class="primary" value="default">Lưu công việc</button></div>
+      </form>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
