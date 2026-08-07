@@ -71,9 +71,34 @@ function buildDashboardPayload_() {
     calendarEvents,
     googleTasks,
     gmailDigest,
+    sourceLinks: getSourceLinks_(),
     generatedAt: Utilities.formatDate(new Date(), timezone, "yyyy-MM-dd'T'HH:mm:ssXXX"),
     warnings,
   };
+}
+
+function getSourceLinks_() {
+  const spreadsheet = SpreadsheetApp.getActive();
+  return [
+    {
+      key: 'sheet',
+      name: 'Google Sheet công việc',
+      description: `${spreadsheet.getName()} · trang ${DASHBOARD_TASK_SHEET}`,
+      url: spreadsheet.getUrl(),
+    },
+    {
+      key: 'apps-script',
+      name: 'Apps Script của Dashboard',
+      description: 'API đồng bộ Google hai chiều',
+      url: `https://script.google.com/home/projects/${ScriptApp.getScriptId()}/edit`,
+    },
+    {
+      key: 'github',
+      name: 'GitHub hcmtranle/chatgpt',
+      description: 'Mã nguồn đúng · thư mục dashboard-web',
+      url: 'https://github.com/hcmtranle/chatgpt/tree/main/dashboard-web',
+    },
+  ];
 }
 
 function runAction_(action, data) {

@@ -13,7 +13,7 @@ bb3043812c5d6fe3701576fc467cd14957aa4368
 ```
 
 - GitHub: nhánh `backup/before-dashboard-upgrade-2026-08-07` trong kho `hcmtranle/chatgpt`.
-- Google Drive: thư mục `[ChatGPT]/SAO_LUU_dashboardcunghotro_2026-08-07`.
+- Google Drive: thư mục `ChatGPT/SAO_LUU_dashboardcunghotro_2026-08-07`.
 
 Không sửa hoặc triển khai trực tiếp từ hai bản sao lưu này. Mọi thay đổi mới nằm trên nhánh làm việc riêng.
 
@@ -56,6 +56,10 @@ Tài khoản Google chung `hcmtranle@gmail.com` là tài khoản triển khai Ap
 ### Ứng dụng
 
 Trung tâm ứng dụng gồm ChatGPT, Claude, NotebookLM, Gemini, Google Drive, Gmail, Calendar, Google AI Studio, Perplexity, Canva và YouTube Studio. Cửa sổ có nút **Trang chủ** và **Mở tab riêng**. Một số dịch vụ chủ động chặn iframe; đây là chính sách của dịch vụ, không phải lỗi Dashboard.
+
+### Nguồn dữ liệu
+
+Tab **Nguồn dữ liệu** ở thanh bên trái tập hợp ba liên kết đúng của dự án: Google Sheet công việc, Apps Script đồng bộ và thư mục `dashboard-web` trên GitHub. Liên kết Sheet và Apps Script được Apps Script tự nhận diện từ dự án đang chạy, không ghi tay; vì vậy thầy chỉ cần bấm **Đồng bộ** rồi mở nguồn cần kiểm tra.
 
 ### Tài chính
 

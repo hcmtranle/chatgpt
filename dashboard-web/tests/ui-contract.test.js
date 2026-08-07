@@ -26,3 +26,10 @@ test('Google Apps Script source is valid JavaScript syntax', async () => {
   const source = await readFile(new URL('google-apps-script-api.gs', root), 'utf8');
   assert.doesNotThrow(() => new Function(source));
 });
+
+test('source links resolve from the active Apps Script project', async () => {
+  const source = await readFile(new URL('google-apps-script-api.gs', root), 'utf8');
+  assert.match(source, /spreadsheet\.getUrl\(\)/);
+  assert.match(source, /ScriptApp\.getScriptId\(\)/);
+  assert.match(source, /github\.com\/hcmtranle\/chatgpt\/tree\/main\/dashboard-web/);
+});

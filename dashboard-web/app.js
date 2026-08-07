@@ -27,6 +27,12 @@ const dashboardApps = [
   { id: 'youtube', name: 'YouTube Studio', icon: '▶', description: 'Quản lý kênh', url: 'https://studio.youtube.com/' },
 ];
 
+const defaultSourceLinks = [
+  { key: 'sheet', name: 'Google Sheet công việc', description: 'Bấm Đồng bộ để nhận đúng liên kết', url: '' },
+  { key: 'apps-script', name: 'Apps Script của Dashboard', description: 'Bấm Đồng bộ để nhận đúng liên kết', url: '' },
+  { key: 'github', name: 'GitHub hcmtranle/chatgpt', description: 'Mã nguồn đúng · thư mục dashboard-web', url: 'https://github.com/hcmtranle/chatgpt/tree/main/dashboard-web' },
+];
+
 let tasks = JSON.parse(localStorage.getItem('dashboard-tasks') || 'null') || sampleTasks;
 let calendarEvents = [];
 let googleTasks = [];
@@ -35,6 +41,7 @@ let gmailAi = { enabled: false };
 let insights = null;
 let marketAnalysis = null;
 let vnMarket = null;
+let sourceLinks = defaultSourceLinks;
 let dashboardConnected = false;
 let insightItems = new Map();
 
@@ -282,6 +289,16 @@ function renderApps() {
   $('#app-grid').innerHTML = dashboardApps.map(app => `<button class="app-card" data-app-id="${app.id}"><span>${escapeHtml(app.icon)}</span><div><b>${escapeHtml(app.name)}</b><small>${escapeHtml(app.description)}</small></div><i>→</i></button>`).join('');
 }
 
+function renderSourceLinks() {
+  const icons = { sheet: '▦', 'apps-script': '⚙', github: '⌘' };
+  $('#source-links-grid').innerHTML = sourceLinks.map(source => {
+    const url = safeUrl(source.url);
+    const enabled = url !== '#';
+    const host = enabled ? new URL(url).hostname : 'Chưa nhận liên kết';
+    return `<a class="source-project-card ${enabled ? '' : 'disabled'}" href="${escapeHtml(url)}" ${enabled ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}><span>${escapeHtml(icons[source.key] || '↗')}</span><div><b>${escapeHtml(source.name)}</b><small>${escapeHtml(source.description)}</small><em>${escapeHtml(host)}</em></div><i>${enabled ? 'Mở ↗' : 'Đồng bộ trước'}</i></a>`;
+  }).join('');
+}
+
 function openApp(app) {
   if (!app) return;
   $('#app-viewer-title').textContent = app.name;
@@ -473,10 +490,12 @@ async function syncDashboard(options = {}) {
     googleTasks = Array.isArray(data.googleTasks) ? data.googleTasks : [];
     gmailDigest = data.gmailDigest && typeof data.gmailDigest === 'object' ? data.gmailDigest : { unreadCount: 0, actionLabelCount: 0, messages: [] };
     gmailAi = data.gmailAi && typeof data.gmailAi === 'object' ? data.gmailAi : { enabled: false };
+    sourceLinks = Array.isArray(data.sourceLinks) && data.sourceLinks.length ? data.sourceLinks : defaultSourceLinks;
     dashboardConnected = true;
     save();
     $('#data-status').textContent = data.warnings?.length ? `Đồng bộ xong · ${data.warnings.length} cảnh báo quyền Google` : 'Đã đồng bộ hai chiều Google Sheets, Calendar, Tasks và Gmail';
     render();
+    renderSourceLinks();
     if (!options.silent) showToast('Đồng bộ Google thành công.');
   } catch (error) {
     $('#data-status').textContent = 'Chưa kết nối Google — đang dùng dữ liệu cục bộ';
@@ -787,6 +806,7 @@ const taskHeader = $('#task-table').closest('table').querySelector('thead tr');
 if (!taskHeader.querySelector('.task-actions-heading')) taskHeader.insertAdjacentHTML('beforeend', '<th class="task-actions-heading">Thao tác</th>');
 $('#today-label').textContent = now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
 renderApps();
+renderSourceLinks();
 renderAdvancedMarketChart();
 render();
 renderInsights();

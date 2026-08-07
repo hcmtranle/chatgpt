@@ -5,6 +5,7 @@ Mã nguồn của [dashboardcunghotro.vercel.app](https://dashboardcunghotro.ver
 ## Tính năng chính
 
 - Đồng bộ hai chiều Google Sheets, Calendar và Tasks; xử lý nhãn Gmail `Cần xử lý` và phân loại AI tùy chọn ngay trên Dashboard.
+- Tab **Nguồn dữ liệu** mở đúng Google Sheet, dự án Apps Script đang đồng bộ và thư mục GitHub `hcmtranle/chatgpt/dashboard-web` để tránh nhầm dự án.
 - Lịch tuần và danh sách lịch; thêm/xóa sự kiện Google Calendar.
 - Tin, mạng xã hội và bài báo khoa học có phần đọc nhanh trong Dashboard và liên kết nguồn gốc.
 - Trung tâm ứng dụng nhúng ChatGPT, Claude, NotebookLM, Gemini, Drive, Gmail, Calendar và các công cụ thường dùng.
