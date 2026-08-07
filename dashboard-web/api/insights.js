@@ -1,13 +1,31 @@
 import { isAuthenticated } from './auth.js';
 
-const escapeText = text => String(text || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/<[^>]*>/g, '').trim();
+const escapeText = text => String(text || '')
+  .replace(/<!\[CDATA\[|\]\]>/g, '')
+  .replace(/&nbsp;/g, ' ')
+  .replace(/&amp;/g, '&')
+  .replace(/&#39;|&apos;/g, "'")
+  .replace(/&quot;/g, '"')
+  .replace(/&lt;/g, '<')
+  .replace(/&gt;/g, '>')
+  .replace(/<[^>]*>/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
 const tag = (xml, name) => (xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i')) || [])[1] || '';
+
+function shortSummary(value, title = '') {
+  let text = escapeText(value);
+  if (title && text.toLowerCase().startsWith(title.toLowerCase())) text = text.slice(title.length).replace(/^\s*[-–—:]\s*/, '');
+  return (text || `Thông tin mới về: ${title}`).slice(0, 360);
+}
 
 function rssItems(xml, limit = 5) {
   return (xml.match(/<item>[\s\S]*?<\/item>/gi) || []).slice(0, limit).map(item => ({
     title: escapeText(tag(item, 'title')),
     url: escapeText(tag(item, 'link')),
     publisher: escapeText(tag(item, 'source')) || 'Nguồn web',
+    publishedAt: escapeText(tag(item, 'pubDate')),
+    summary: shortSummary(tag(item, 'description'), escapeText(tag(item, 'title'))),
   })).filter(item => item.title && item.url);
 }
 
@@ -28,6 +46,7 @@ async function crossref(query) {
     publisher: work['container-title']?.[0] || 'Crossref',
     year: work.published?.['date-parts']?.[0]?.[0] || '',
     url: work.URL || `https://doi.org/${work.DOI}`,
+    summary: shortSummary(work.abstract, work.title?.[0]) || `Bài báo khoa học thuộc nguồn ${work['container-title']?.[0] || 'Crossref'}.`,
   }));
 }
 
@@ -41,17 +60,24 @@ async function coins() {
 
 export default async function handler(req, res) {
   if (!isAuthenticated(req)) return res.status(401).json({ error: 'Cần đăng nhập để xem thông tin.' });
-  const query = String(req.query.q || 'giáo dục tiểu học').slice(0, 100);
-  const [headlines, videoIdeas, papers, coinData] = await Promise.allSettled([
-    news(query), news(`site:youtube.com ${query}`), crossref(query), coins(),
+  const query = String(req.query.q || 'giáo dục tiểu học').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+  const [headlines, videoIdeas, papers, coinData, facebook, youtube, tiktok, instagram] = await Promise.allSettled([
+    news(query),
+    news(`site:youtube.com ${query}`),
+    crossref(query),
+    coins(),
+    news(`site:facebook.com ${query}`),
+    news(`site:youtube.com ${query}`),
+    news(`site:tiktok.com ${query}`),
+    news(`site:instagram.com ${query}`),
   ]);
   const value = item => item.status === 'fulfilled' ? item.value : [];
   const social = [
-    ['Facebook', `https://www.facebook.com/search/top?q=${encodeURIComponent(query)}`, 'f'],
-    ['YouTube', `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, '▶'],
-    ['TikTok', `https://www.tiktok.com/search?q=${encodeURIComponent(query)}`, '♪'],
-    ['Instagram', `https://www.instagram.com/explore/tags/${encodeURIComponent(query.replace(/\s+/g, ''))}/`, '◎'],
-  ];
+    ['Facebook', facebook], ['YouTube', youtube], ['TikTok', tiktok], ['Instagram', instagram],
+  ].flatMap(([platform, result]) => value(result).slice(0, 2).map(item => ({
+    ...item,
+    publisher: `${platform} · ${item.publisher}`,
+  })));
   const stocks = [
     ['VN-Index', 'Toàn thị trường Việt Nam', 'https://www.tradingview.com/markets/stocks-vietnam/'],
     ['HOSE', 'Dữ liệu giao dịch niêm yết', 'https://www.hsx.vn/'],

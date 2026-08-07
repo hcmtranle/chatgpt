@@ -1,174 +1,187 @@
 # Sổ tay vận hành Dashboard Cô Thu Hương & Thầy Tạo
 
-> Cập nhật: 06/08/2026  
-> Mã nguồn: <https://github.com/hcmtranle/chatgpt/tree/main/dashboard-web>
+> Cập nhật: 07/08/2026
+> Website đúng: <https://dashboardcunghotro.vercel.app/>
+> Mã nguồn đúng: <https://github.com/hcmtranle/chatgpt/tree/main/dashboard-web>
 
-## 1. Hệ thống đang vận hành như thế nào
+## 1. Bản sao lưu bắt buộc trước khi nâng cấp
 
-```text
-Google Sheets ─┐
-Google Calendar ─┼─> Apps Script Web App ─> Vercel API ─> Dashboard bảo mật
-Google Tasks ──┤
-Gmail ─────────┘
-
-Google News / Crossref / CoinGecko ─> Vercel API Insights ─> Widget thông tin
-```
-
-- **Google Sheets** là nguồn chính cho bảng công việc.
-- **Google Calendar** cung cấp lịch 14 ngày tới.
-- **Google Tasks** cung cấp các nhiệm vụ chưa hoàn thành.
-- **Gmail** sẽ cung cấp số thư chưa đọc và danh sách thư cần xử lý sau khi hoàn tất bước Apps Script còn lại.
-- **GitHub** lưu mã nguồn, lịch sử thay đổi và sổ tay này.
-- **Vercel** chạy website. Mỗi lần đẩy mã lên nhánh `main`, Vercel tự triển khai lại.
-
-## 2. Các phần đã hoàn thành
-
-### Dashboard nghiệp vụ
-
-- Tên hiển thị: **Dashboard Cô Thu Hương & Thầy Tạo**.
-- Tổng quan: tổng việc, việc đến hạn, quá hạn, tiến độ, ưu tiên, phân công và mục tiêu tháng.
-- Bộ lọc theo tên việc, người phụ trách và trạng thái.
-- Xuất/Nhập dữ liệu JSON và thêm công việc cục bộ.
-- Lịch tuần, khu vực Google Tasks và khu vực Gmail công việc.
-- Footer: `© Thu Huong & ChatGPT · ☎ +84903662768 · ✉ hcmtranle@gmail.com`.
-
-### Các widget thông tin ở cuối trang
-
-- **Xu hướng nội dung**: tin công khai theo chủ đề đã chọn.
-- **Video & bài viết nổi bật**: gợi ý nguồn có liên kết mở bài/video.
-- **Đề xuất bài báo khoa học**: lấy metadata từ Crossref và mở DOI/bài gốc.
-- **Mạng xã hội**: nút tìm nội dung trên Facebook, YouTube, TikTok và Instagram.
-- **Coin theo dõi**: BTC, ETH, SOL; giá USD/VND và biến động 24 giờ từ CoinGecko.
-- **Chứng khoán Việt Nam**: nút mở dữ liệu/biểu đồ sống tại TradingView, HOSE, CafeF và FireAnt.
-
-> Các widget luôn hiển thị liên kết để thầy cô tự mở nguồn hoặc tiếp tục xử lý. Bản hiện tại tạo **tít gợi ý từ tiêu đề nguồn**. Muốn tóm tắt toàn văn bằng AI cần thêm khóa OpenAI API ở bước sau.
-
-## 3. Bảo mật đã thêm
-
-Dashboard dùng hai biến môi trường ở Vercel Production:
-
-- `DASHBOARD_ACCESS_PASSWORD`: mật khẩu vào Dashboard.
-- `DASHBOARD_SESSION_SECRET`: chuỗi bí mật cho phiên đăng nhập và kết nối Apps Script.
-- `DASHBOARD_API_URL`: URL `/exec` của Apps Script.
-
-Không ghi giá trị của bất kỳ mật khẩu/khóa nào vào GitHub, Google Sheets hoặc tệp này.
-
-Dashboard sẽ hỏi mật khẩu khi bấm **Đồng bộ**. Vercel API không trả dữ liệu Google nếu chưa có phiên đăng nhập hợp lệ.
-
-## 4. Việc cần làm tiếp theo: kích hoạt Gmail an toàn
-
-Phần giao diện và mã Gmail đã có trên GitHub, nhưng Apps Script cần được cập nhật lần cuối để đọc Gmail và khóa URL nguồn.
-
-### Bước A — Cập nhật `api.gs`
-
-1. Mở Google Sheet nguồn → **Tiện ích mở rộng → Apps Script**.
-2. Mở tệp `api.gs`.
-3. Sao chép toàn bộ mã từ tệp GitHub sau và thay thế toàn bộ mã trong `api.gs`:
-   <https://github.com/hcmtranle/chatgpt/blob/main/dashboard-web/google-apps-script-api.gs>
-4. Bấm **Lưu**.
-
-### Bước B — Thêm Script Property
-
-1. Trong Apps Script, bấm biểu tượng **Cài đặt dự án** (bánh răng).
-2. Tìm **Thuộc tính tập lệnh / Script properties**.
-3. Thêm một thuộc tính:
+Trước khi chỉnh sửa đợt này, phiên bản đang chạy đã được xác minh tại commit:
 
 ```text
-Tên: DASHBOARD_SESSION_SECRET
-Giá trị: đúng bằng giá trị DASHBOARD_SESSION_SECRET đã lưu trên Vercel
+bb3043812c5d6fe3701576fc467cd14957aa4368
 ```
 
-4. Lưu. Không gửi giá trị bí mật qua chat.
+- GitHub: nhánh `backup/before-dashboard-upgrade-2026-08-07` trong kho `hcmtranle/chatgpt`.
+- Google Drive: thư mục `[ChatGPT]/SAO_LUU_dashboardcunghotro_2026-08-07`.
 
-### Bước C — Triển khai lại và cấp quyền
+Không sửa hoặc triển khai trực tiếp từ hai bản sao lưu này. Mọi thay đổi mới nằm trên nhánh làm việc riêng.
 
-1. Bấm **Triển khai → Quản lý các lượt triển khai**.
-2. Bấm bút chì của Web app.
-3. Chọn **Phiên bản mới** → **Triển khai**.
-4. Google sẽ yêu cầu quyền Gmail; chọn `hcmtranle@gmail.com` → **Cho phép**.
-5. Giữ nguyên URL `/exec`; không cần sửa `DASHBOARD_API_URL` trên Vercel.
+## 2. Kiến trúc hệ thống
 
-Sau đó mở Dashboard, đăng nhập và bấm **Đồng bộ**. Widget Gmail sẽ hiển thị số thư chưa đọc, thư chưa đọc hoặc quan trọng trong 30 ngày; bấm vào từng dòng để mở thư bên trong Gmail.
+```text
+Google Sheets  ⇄┐
+Google Calendar ⇄┼─ Apps Script Web App ⇄ Vercel API ⇄ Dashboard
+Google Tasks   ⇄┤
+Gmail labels   ⇄┘
 
-## 5. Dùng Dashboard hằng ngày
+Google News / Crossref / CoinGecko ── Vercel API ── Trung tâm thông tin
+BingX Futures ── Vercel API ── MTF Score + SL/TP + quản trị vốn
+SSI FastConnect Market Data ── Vercel API ── Bản đồ nhiệt và dòng tiền VN
+TradingView widgets ── Dashboard ── Vàng, ngoại tệ và chứng khoán Mỹ
+MT5 trên Windows ── cầu nối chỉ đọc dự kiến ── XAUUSD tại GTC
+```
 
-1. Cập nhật công việc ở trang **Công việc** của Google Sheets.
-2. Tạo/điều chỉnh lịch trong Google Calendar và nhiệm vụ trong Google Tasks.
-3. Mở Dashboard → bấm **Đồng bộ** → nhập mật khẩu nếu được yêu cầu.
-4. Chọn chủ đề trong **Trung tâm thông tin** → bấm **↻ Cập nhật**.
-5. Bấm liên kết của bài báo, tin, video, mạng xã hội, Coin hoặc chứng khoán để xem nguồn gốc.
+Tài khoản Google chung `hcmtranle@gmail.com` là tài khoản triển khai Apps Script. Hai tài khoản `huongtranq12@gmail.com` và `thanhtaole@gmail.com` có thể chia sẻ lịch vào tài khoản chung; giai đoạn này chưa tách giao diện theo từng người như thầy yêu cầu.
 
-## 6. Làm tiếp trên MacBook
+## 3. Những chức năng đã được nâng cấp trong mã nguồn
 
-### Cách đơn giản
+### Công việc và Google
 
-Không cần cài gì để sử dụng: mở URL Dashboard đã triển khai, đăng nhập và bấm Đồng bộ.
+- Thêm/cập nhật công việc trên Dashboard và ghi ngược vào Google Sheets.
+- Thêm/xóa sự kiện Google Calendar; xem theo tuần hoặc danh sách.
+- Thêm, hoàn thành và xóa Google Tasks.
+- Gmail kết hợp thư chưa đọc, thư quan trọng và nhãn `Cần xử lý`.
+- Nếu có `OPENAI_API_KEY`, AI xếp ưu tiên và gợi ý nhãn từ metadata cùng đoạn trích ngắn; không tự động thay đổi thư.
+- Gắn/bỏ nhãn và đánh dấu thư đã xử lý ngay trên Dashboard.
 
-### Khi cần xem/sửa mã nguồn
+### Trung tâm thông tin
 
-Mở Terminal trên MacBook và chạy:
+- Giữ nguyên tên **TRUNG TÂM THÔNG TIN — Xu hướng, nguồn tham khảo & thị trường**.
+- Lọc tin theo chủ đề, hiển thị tít, nguồn và phần đọc nhanh.
+- Tin mạng xã hội lấy từ kết quả công khai mới thay vì chỉ đưa nút tìm kiếm.
+- Bài báo khoa học lấy metadata và abstract từ Crossref khi nguồn cung cấp.
+- Chạm vào tin sẽ mở trình đọc trong Dashboard; nút **Mở bài gốc** giữ đường dẫn nguồn.
+
+### Ứng dụng
+
+Trung tâm ứng dụng gồm ChatGPT, Claude, NotebookLM, Gemini, Google Drive, Gmail, Calendar, Google AI Studio, Perplexity, Canva và YouTube Studio. Cửa sổ có nút **Trang chủ** và **Mở tab riêng**. Một số dịch vụ chủ động chặn iframe; đây là chính sách của dịch vụ, không phải lỗi Dashboard.
+
+### Tài chính
+
+- BingX Futures: BTC, ETH, SOL, XRP; khung thao tác 1 phút và 5 phút.
+- Lõi chỉ báo giữ đúng Pine Script thầy gửi: EMA 9/21, EMA 50, RSI 14, MACD histogram; tổng hợp M5/M15/M30/H1; ADX M15 tối thiểu 18; điểm tín hiệu 70/100 và điểm đối nghịch không quá 40.
+- Chỉ đọc nến đã đóng; không phát tín hiệu từ nến đang chạy.
+- Bổ sung vùng vào tham khảo, SL1–3 theo ATR M5/M15/H1 và swing gần nhất, TP1–3 theo 1R/2R/3R.
+- Máy tính quy mô lệnh mặc định rủi ro 0,5% vốn; đòn bẩy x20 không đồng nghĩa với rủi ro 20 lần vốn.
+- SSI FastConnect: VN100/VN30, độ rộng thị trường, bản đồ nhiệt, dòng tiền ngành và dòng tiền chủ động vào/ra.
+- TradingView: tổng quan vàng, ngoại tệ, chỉ số và cổ phiếu Mỹ.
+- Biểu đồ đa thị trường cho phép đổi mã và khung từ 1 phút đến 1 tháng; cổ phiếu ưu tiên ngày/tuần/tháng, crypto ưu tiên 1–5 phút.
+
+Dashboard chỉ phân tích và cảnh báo, không đặt lệnh tại BingX, GTC/MT5 hoặc công ty chứng khoán.
+
+## 4. Cập nhật Apps Script để bật đồng bộ hai chiều
+
+1. Mở Google Sheet nguồn bằng `hcmtranle@gmail.com`.
+2. Chọn **Tiện ích mở rộng → Apps Script**.
+3. Thay toàn bộ tệp API cũ bằng nội dung `google-apps-script-api.gs` của phiên bản mới.
+4. Trong **Services**, bật Advanced Google Service **Tasks API**.
+5. Trong **Project Settings → Script properties**, đặt:
+
+```text
+DASHBOARD_SESSION_SECRET = cùng giá trị trên Vercel
+```
+
+6. Chọn **Deploy → Manage deployments → Edit → New version → Deploy**.
+7. Cấp quyền Sheets, Calendar, Tasks và Gmail cho tài khoản chung.
+8. Giữ URL kết thúc bằng `/exec` và lưu URL đó trong `DASHBOARD_API_URL` trên Vercel.
+
+Nếu dùng nhiều lịch, hãy chia sẻ các lịch cần xem với `hcmtranle@gmail.com`; Apps Script sẽ đọc các lịch mà tài khoản triển khai có quyền truy cập.
+
+## 5. Biến môi trường Vercel
+
+Các biến bắt buộc cho phần Google:
+
+```text
+DASHBOARD_ACCESS_PASSWORD
+DASHBOARD_SESSION_SECRET
+DASHBOARD_API_URL
+```
+
+Cho phân tích BingX:
+
+```text
+BINGX_API_KEY
+BINGX_SECRET_KEY
+```
+
+Chỉ tạo API key có quyền đọc dữ liệu cần thiết. Không bật quyền rút tiền và không đưa khóa thật vào GitHub hoặc chat.
+
+Cho dữ liệu chứng khoán Việt Nam:
+
+```text
+SSI_CLIENT_ID        # điền nếu SSI cấp
+SSI_API_KEY
+SSI_API_SECRET
+SSI_MARKET_INDEX=VN100
+SSI_WATCHLIST=VNM,VCB,FPT,ACB,MBB,SSI,VIX,HCM
+```
+
+Đăng ký FastConnect tại SSI Developer Portal. Dashboard gọi xác thực không có OTP, vì vậy token chỉ có quyền Market Data. Không nhập OTP giao dịch vào Vercel.
+
+Sau khi thêm hoặc đổi biến môi trường, phải redeploy Vercel để phiên bản mới nhận cấu hình.
+
+Cho lớp phân loại Gmail bằng AI:
+
+```text
+OPENAI_API_KEY
+OPENAI_GMAIL_MODEL=gpt-5-mini
+```
+
+Mỗi lần đồng bộ, hệ thống chỉ gửi người gửi, tiêu đề, trạng thái và tối đa 420 ký tự đoạn trích của 15 thư gần nhất; yêu cầu API đặt `store=false`. Không gửi toàn văn thư và AI chỉ gợi ý, không tự động gắn nhãn hay xóa thư.
+
+## 6. Vàng GTC qua MT5
+
+Vercel không thể đọc trực tiếp terminal MT5 của GTC. Để dùng đúng giá tài khoản thầy, cần một máy Windows luôn mở MT5 và chạy cầu nối chỉ đọc:
+
+1. MT5 đăng nhập bình thường trên máy Windows của thầy.
+2. Cầu nối đọc nến XAUUSD M1/M5/M15/M30/H1 từ terminal cục bộ.
+3. Cầu nối gửi snapshot đã ký lên một kho dữ liệu trung gian bảo mật.
+4. Dashboard chỉ đọc snapshot để chạy cùng bộ MTF Score và SL/TP.
+
+Giai đoạn hiện tại Dashboard hiển thị vàng/FX qua TradingView và ghi rõ nguồn. Chưa triển khai cầu nối lên máy Windows và chưa gửi lệnh qua MT5.
+
+## 7. Ý nghĩa các biểu đồ dòng tiền
+
+- **Bản đồ nhiệt**: màu thể hiện tăng/giảm; diện tích tương đối theo giá trị khớp lệnh.
+- **Dòng tiền ngành**: giá trị giao dịch và biến động có trọng số theo ngành ICB từ SSI.
+- **Dòng tiền chủ động**: chênh lệch khối lượng mua/bán chủ động theo dữ liệu tổng hợp SSI.
+- **Khối ngoại**: chưa được suy diễn từ dòng tiền chủ động. Muốn có biểu đồ mua ròng khối ngoại chính xác cần bộ thu kênh SSI WebSocket `room` hoạt động liên tục.
+
+## 8. Kiểm thử trước khi triển khai
+
+Trong thư mục `dashboard-web`:
 
 ```bash
-git clone https://github.com/hcmtranle/chatgpt.git
-cd chatgpt/dashboard-web
-open .
+pnpm install --frozen-lockfile
+pnpm test
+pnpm check
+git diff --check
 ```
 
-Nếu đã tải mã trước đó, cập nhật bản mới:
+Các kiểm thử hiện kiểm tra:
 
-```bash
-cd ~/chatgpt
-git pull origin main
-```
+- công thức MTF cho xu hướng tăng/giảm;
+- ba mức SL/TP và trạng thái đứng ngoài;
+- mọi `id` mà JavaScript sử dụng đều tồn tại và không trùng;
+- cú pháp Apps Script và các API Vercel;
+- tổng hợp dữ liệu SSI theo phiên, ngành, dòng tiền vào/ra.
 
-Mở thư mục bằng VS Code nếu có:
+## 9. Quy trình đưa lên GitHub và Vercel
 
-```bash
-code ~/chatgpt/dashboard-web
-```
+1. Chỉ làm việc trên nhánh riêng, không sửa nhánh sao lưu.
+2. Chạy toàn bộ kiểm thử.
+3. Kiểm tra diff để chắc chắn không có `.env`, mật khẩu, API key hoặc dữ liệu cá nhân.
+4. Commit và push nhánh.
+5. Tạo Draft Pull Request để thầy xem trước.
+6. Xem Vercel Preview trên điện thoại, iPad, MacBook và Windows.
+7. Chỉ merge vào `main` sau khi Preview đạt yêu cầu; Vercel Production sẽ triển khai từ `main`.
 
-Sau khi thay đổi mã, chỉ đưa những tệp mình sửa lên GitHub:
+## 10. Giới hạn còn lại
 
-```bash
-cd ~/chatgpt
-git add dashboard-web/<ten-tep>
-git commit -m "Mo ta thay doi"
-git push origin main
-```
+- Phân loại Gmail bằng AI chỉ hoạt động khi đã cấu hình `OPENAI_API_KEY`; nếu API lỗi, Dashboard tự quay về nhãn + trạng thái quan trọng/chưa đọc.
+- Tóm tắt tin hiện ưu tiên mô tả/abstract do nguồn cung cấp; chưa tải và gửi toàn văn mọi bài vào AI.
+- Khối ngoại SSI và XAUUSD GTC cần dịch vụ thu dữ liệu chạy liên tục bên ngoài Vercel.
+- API của TCBS, VPS, Yuanta và MBS chưa được dùng để đặt lệnh hoặc đọc danh mục. Giai đoạn hiện tại dùng SSI làm nguồn dữ liệu thị trường Việt Nam chính thức và chỉ đọc.
 
-Vercel sẽ tự cập nhật website sau khi `git push` thành công.
-
-## 7. Các tệp quan trọng
-
-| Tệp | Công dụng |
-| --- | --- |
-| `dashboard-web/index.html` | Bố cục Dashboard |
-| `dashboard-web/styles.css` | Màu sắc và giao diện |
-| `dashboard-web/app.js` | Tương tác, đồng bộ, bộ lọc và widget |
-| `dashboard-web/api/dashboard.js` | Cầu nối an toàn Vercel → Apps Script |
-| `dashboard-web/api/auth.js` | Kiểm tra phiên đăng nhập |
-| `dashboard-web/api/login.js` | Đăng nhập bằng mật khẩu Dashboard |
-| `dashboard-web/api/insights.js` | Tin/xu hướng, Crossref, CoinGecko, liên kết thị trường |
-| `dashboard-web/google-apps-script-api.gs` | Mã Apps Script cần dán vào `api.gs` |
-| `dashboard-web/SO_TAY_VAN_HANH_MACBOOK.md` | Sổ tay này |
-
-## 8. Giới hạn hiện tại và hướng nâng cấp
-
-- Nút **+ Thêm công việc** trên website hiện lưu trong trình duyệt; nguồn chính thức vẫn là Google Sheets.
-- Để website ghi ngược công việc vào Google Sheets cần bổ sung cơ chế ghi có xác thực riêng.
-- Facebook/YouTube/TikTok/Instagram hiện là tìm kiếm nội dung công khai, không truy cập tài khoản cá nhân.
-- Bảng chứng khoán Việt Nam hiện là cổng mở dữ liệu sống; muốn có giá từng mã ngay trong Dashboard cần chọn một API dữ liệu chứng khoán được cấp phép.
-- Tóm tắt toàn văn bằng AI cần thêm `OPENAI_API_KEY` trên Vercel và giới hạn chi phí/lượt chạy trước khi bật.
-
-## 9. Lịch sử các cập nhật chính
-
-- `37b339d` — Nâng cấp thiết kế và insight Dashboard.
-- `5cf3db3` — Kết nối Google Calendar và Google Tasks.
-- `83dfc58` — Hiển thị Google Tasks riêng trên Dashboard.
-- `63933de` — Thêm khu vực Gmail công việc.
-- `136b415` — Thêm đăng nhập và bảo vệ dữ liệu Gmail.
-- `7c828cd` — Thêm widget xu hướng, bài báo khoa học, mạng xã hội, Coin và chứng khoán.
-
----
-
-Khi cần thay đổi thêm, thầy chỉ cần nhắn nội dung mong muốn trong Dashboard; mã nguồn, Google Sheets và Vercel sẽ được điều chỉnh theo cùng quy trình trên.
+Mọi bước sau tiếp tục tuân thủ nguyên tắc: sao lưu trước, không đưa bí mật vào mã nguồn, không tự động đặt lệnh và luôn thử trên Vercel Preview trước Production.
