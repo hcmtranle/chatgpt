@@ -1,0 +1,17 @@
+{
+  "name": "dashboardcunghotro",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check app.js && node --check api/dashboard.js && node --check api/insights.js && node --check api/markets.js && node --check api/vn-market.js && node --check api/lib/gmail-ai.js"
+  },
+  "dependencies": {
+    "@ssi.developer/ssi-sdk": "3.0.5",
+    "json-bigint": "^1.0.0",
+    "openai": "7.4.0"
+  }
+}
