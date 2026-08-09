@@ -7,7 +7,9 @@ Mã nguồn của [dashboardcunghotro.vercel.app](https://dashboardcunghotro.ver
 - Đồng bộ hai chiều Google Sheets, Calendar và Tasks; xử lý nhãn Gmail `Cần xử lý` và phân loại AI tùy chọn ngay trên Dashboard.
 - Tab **Nguồn dữ liệu** mở đúng Google Sheet, dự án Apps Script đang đồng bộ và thư mục GitHub `hcmtranle/chatgpt/dashboard-web` để tránh nhầm dự án.
 - Lịch tuần và danh sách lịch; thêm/xóa sự kiện Google Calendar.
-- Tin, mạng xã hội và bài báo khoa học có phần đọc nhanh trong Dashboard và liên kết nguồn gốc.
+- Mạng xã hội được gộp thành một luồng Facebook/YouTube/TikTok/Instagram có rút tít; bài báo khoa học có tóm tắt tiếng Việt khoảng 300 từ và liên kết bài gốc tiếng Anh.
+- Nút **Mở Google Sheet** tại bảng công việc cho phép nhập việc thủ công trong đúng tệp nguồn.
+  - Tệp đã xác minh: [dashboard-cong-viec-co-thay](https://docs.google.com/spreadsheets/d/1VD-CqNxP4H4YrFR14ee8a2JTAkZvuU72I00zR3ubSic), trang `Công việc`.
 - Trung tâm ứng dụng nhúng ChatGPT, Claude, NotebookLM, Gemini, Drive, Gmail, Calendar và các công cụ thường dùng.
 - Phân tích BingX Futures 1–5 phút theo chỉ báo MTF của thầy, chỉ dùng nến đã đóng; có ADX, vùng vào, SL1–3, TP1–3 và máy tính quy mô lệnh.
 - Bản đồ nhiệt, độ rộng và dòng tiền chứng khoán Việt Nam từ SSI FastConnect Market Data chỉ đọc.

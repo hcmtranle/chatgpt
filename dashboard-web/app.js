@@ -28,7 +28,7 @@ const dashboardApps = [
 ];
 
 const defaultSourceLinks = [
-  { key: 'sheet', name: 'Google Sheet công việc', description: 'Bấm Đồng bộ để nhận đúng liên kết', url: '' },
+  { key: 'sheet', name: 'Google Sheet công việc', description: 'dashboard-cong-viec-co-thay · trang Công việc', url: 'https://docs.google.com/spreadsheets/d/1VD-CqNxP4H4YrFR14ee8a2JTAkZvuU72I00zR3ubSic' },
   { key: 'apps-script', name: 'Apps Script của Dashboard', description: 'Bấm Đồng bộ để nhận đúng liên kết', url: '' },
   { key: 'github', name: 'GitHub hcmtranle/chatgpt', description: 'Mã nguồn đúng · thư mục dashboard-web', url: 'https://github.com/hcmtranle/chatgpt/tree/main/dashboard-web' },
 ];
@@ -215,8 +215,8 @@ function renderGoals() {
 
 function normalizeSocialItems(items) {
   return (items || []).map(item => Array.isArray(item)
-    ? { title: `${item[0]} · Tìm nội dung mới`, url: item[1], publisher: item[0], summary: 'Mở nguồn để xem nội dung mới nhất theo chủ đề.' }
-    : item);
+    ? { title: `${item[0]} · Tìm nội dung mới`, url: item[1], platform: item[0], publisher: item[0], summary: 'Mở nguồn để xem nội dung mới nhất theo chủ đề.' }
+    : { ...item, platform: item.platform || String(item.publisher || 'Mạng xã hội').split(' · ')[0] });
 }
 
 function sourceCards(items, category) {
@@ -229,17 +229,35 @@ function sourceCards(items, category) {
   }).join('');
 }
 
+function socialCards(items) {
+  const normalized = normalizeSocialItems(items);
+  if (!normalized.length) return '<p class="hint">Chưa có nội dung mạng xã hội mới. Bấm Cập nhật sau khi đăng nhập.</p>';
+  return normalized.map((item, index) => {
+    const key = `social-${index}`;
+    insightItems.set(key, item);
+    return `<button class="social-feature-row open-reader" data-insight-key="${key}"><span class="social-rank">${index + 1}</span><div><em>${escapeHtml(item.platform)}</em><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.summary || 'Bấm để đọc nhanh nội dung và mở nguồn gốc.')}</small></div><i>Đọc nhanh →</i></button>`;
+  }).join('');
+}
+
+function paperCards(items) {
+  if (!items?.length) return '<p class="hint">Chưa tìm thấy bài báo phù hợp có abstract tiếng Anh. Thầy thử chọn chủ đề khác rồi bấm Cập nhật.</p>';
+  return items.map(item => {
+    const summary = item.summaryVi || 'Chưa tạo được bản tóm tắt tiếng Việt.';
+    const words = Number(item.wordCount || String(summary).trim().split(/\s+/).filter(Boolean).length);
+    return `<article class="paper-result"><h4>${escapeHtml(item.title)}</h4><p class="paper-meta">${escapeHtml(item.publisher || 'Crossref')}${item.year ? ` · ${escapeHtml(item.year)}` : ''}</p><details><summary>Tóm tắt tiếng Việt${words ? ` · ${words} từ` : ''}</summary><p>${escapeHtml(summary)}</p></details><a href="${safeUrl(item.url)}" target="_blank" rel="noopener">Mở bài gốc tiếng Anh ↗</a></article>`;
+  }).join('');
+}
+
 function renderInsights() {
   const empty = '<p class="hint">Chưa có dữ liệu. Bấm Cập nhật sau khi đăng nhập.</p>';
   insightItems = new Map();
   if (!insights) {
-    ['#trend-list', '#video-list', '#paper-list', '#social-list', '#coin-table', '#stock-table'].forEach(selector => { $(selector).innerHTML = empty; });
+    ['#trend-list', '#paper-list', '#social-list', '#coin-table', '#stock-table'].forEach(selector => { $(selector).innerHTML = empty; });
     return;
   }
   $('#trend-list').innerHTML = sourceCards(insights.headlines || [], 'headline');
-  $('#video-list').innerHTML = sourceCards(insights.videoIdeas || [], 'video');
-  $('#paper-list').innerHTML = sourceCards(insights.papers || [], 'paper');
-  $('#social-list').innerHTML = sourceCards(normalizeSocialItems(insights.social), 'social');
+  $('#paper-list').innerHTML = paperCards(insights.papers || []);
+  $('#social-list').innerHTML = socialCards(insights.social || []);
   $('#coin-table').innerHTML = (insights.coins || []).map(coin => `<a class="market-row" href="${safeUrl(coin.url)}" target="_blank" rel="noopener"><b>${escapeHtml(coin.symbol)}</b><span>$${Number(coin.price).toLocaleString('en-US', { maximumFractionDigits: 2 })}</span><em class="${coin.change >= 0 ? 'up' : 'down'}">${coin.change >= 0 ? '▲' : '▼'} ${Math.abs(coin.change).toFixed(2)}%</em><small>Mở giá ↗</small></a>`).join('') || empty;
   $('#stock-table').innerHTML = (insights.stocks || []).map(stock => `<a class="market-row stock" href="${safeUrl(stock.url)}" target="_blank" rel="noopener"><b>${escapeHtml(stock.symbol)}</b><span>${escapeHtml(stock.note)}</span><small>Mở dữ liệu sống ↗</small></a>`).join('') || empty;
 }
@@ -280,8 +298,9 @@ function openReader(item) {
   $('#reader-source').textContent = String(item.publisher || 'NGUỒN THAM KHẢO').toUpperCase();
   $('#reader-title').textContent = item.title || 'Không có tiêu đề';
   $('#reader-meta').textContent = [item.year, item.publishedAt ? fmtDateTime(item.publishedAt) : ''].filter(Boolean).join(' · ');
-  $('#reader-summary').textContent = item.summary || item.description || item.abstract || 'Nguồn chưa cung cấp phần mô tả. Thầy mở bài gốc để đọc đầy đủ.';
+  $('#reader-summary').textContent = item.summaryVi || item.summary || item.description || item.abstract || 'Nguồn chưa cung cấp phần mô tả. Thầy mở bài gốc để đọc đầy đủ.';
   $('#reader-original').href = safeUrl(item.url);
+  $('#reader-original').textContent = item.kind === 'paper' ? 'Mở bài gốc tiếng Anh ↗' : 'Mở bài gốc ↗';
   $('#reader-dialog').showModal();
 }
 
@@ -297,6 +316,21 @@ function renderSourceLinks() {
     const host = enabled ? new URL(url).hostname : 'Chưa nhận liên kết';
     return `<a class="source-project-card ${enabled ? '' : 'disabled'}" href="${escapeHtml(url)}" ${enabled ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}><span>${escapeHtml(icons[source.key] || '↗')}</span><div><b>${escapeHtml(source.name)}</b><small>${escapeHtml(source.description)}</small><em>${escapeHtml(host)}</em></div><i>${enabled ? 'Mở ↗' : 'Đồng bộ trước'}</i></a>`;
   }).join('');
+  const sheet = sourceLinks.find(source => source.key === 'sheet');
+  const sheetUrl = safeUrl(sheet?.url);
+  const sheetLink = $('#open-sheet-link');
+  const enabled = sheetUrl !== '#';
+  sheetLink.href = enabled ? sheetUrl : '#';
+  sheetLink.classList.toggle('disabled', !enabled);
+  sheetLink.setAttribute('aria-disabled', String(!enabled));
+  sheetLink.toggleAttribute('target', enabled);
+  if (enabled) {
+    sheetLink.target = '_blank';
+    sheetLink.rel = 'noopener';
+  } else {
+    sheetLink.removeAttribute('rel');
+  }
+  sheetLink.textContent = enabled ? '▦ Mở Google Sheet ↗' : 'Đồng bộ để mở Sheet';
 }
 
 function openApp(app) {
@@ -510,7 +544,10 @@ async function loadInsights() {
   status.textContent = 'Đang cập nhật và rút tít các nguồn công khai…';
   try {
     insights = await apiJson(`/api/insights?q=${encodeURIComponent($('#insight-topic').value)}`);
-    status.textContent = `Đã cập nhật ${new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }).format(new Date(insights.refreshedAt))}. Chạm vào một tin để đọc nhanh trong Dashboard.`;
+    const paperNote = insights.paperAi?.enabled
+      ? `Bài báo đã được tóm tắt bằng ${insights.paperAi.model || 'AI'}.`
+      : `Tóm tắt AI bài báo chưa bật: ${insights.paperAi?.reason || 'chưa cấu hình.'}`;
+    status.textContent = `Đã cập nhật ${new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }).format(new Date(insights.refreshedAt))}. ${paperNote}`;
     renderInsights();
   } catch (error) {
     status.textContent = error.message === 'Cần đăng nhập Dashboard.' ? 'Đăng nhập Dashboard để xem thông tin.' : 'Không tải được một số nguồn bên ngoài. Thầy thử Cập nhật lại.';

@@ -33,3 +33,8 @@ test('source links resolve from the active Apps Script project', async () => {
   assert.match(source, /ScriptApp\.getScriptId\(\)/);
   assert.match(source, /github\.com\/hcmtranle\/chatgpt\/tree\/main\/dashboard-web/);
 });
+
+test('manual task entry links to the verified source spreadsheet', async () => {
+  const script = await readFile(new URL('app.js', root), 'utf8');
+  assert.match(script, /docs\.google\.com\/spreadsheets\/d\/1VD-CqNxP4H4YrFR14ee8a2JTAkZvuU72I00zR3ubSic/);
+});

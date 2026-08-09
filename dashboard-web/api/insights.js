@@ -1,4 +1,7 @@
 import { isAuthenticated } from './auth.js';
+import { summarizePapersVietnamese } from './lib/paper-summaries.js';
+
+export const config = { maxDuration: 60 };
 
 const escapeText = text => String(text || '')
   .replace(/<!\[CDATA\[|\]\]>/g, '')
@@ -36,18 +39,32 @@ async function news(query) {
   return rssItems(await response.text());
 }
 
+const researchQuery = query => ({
+  'giáo dục tiểu học': 'primary education teaching learning',
+  'trí tuệ nhân tạo giáo dục': 'artificial intelligence in education teaching learning',
+  'nghiên cứu khoa học giáo dục': 'education research teaching learning',
+  'thị trường tài chính Việt Nam': 'Vietnam financial market economics',
+}[query] || query);
+
 async function crossref(query) {
-  const url = `https://api.crossref.org/works?query=${encodeURIComponent(query)}&filter=type:journal-article&rows=5&sort=published&order=desc&mailto=hcmtranle@gmail.com`;
+  const until = new Date().toISOString().slice(0, 10);
+  const filter = `type:journal-article,from-pub-date:2021-01-01,until-pub-date:${until}`;
+  const url = `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(researchQuery(query))}&filter=${encodeURIComponent(filter)}&rows=40&sort=relevance&order=desc&mailto=hcmtranle@gmail.com`;
   const response = await fetch(url, { headers: { 'User-Agent': 'Dashboard-Co-Huong-Thay-Tao/1.0 (mailto:hcmtranle@gmail.com)' } });
   if (!response.ok) throw new Error(`Crossref trả về ${response.status}`);
   const works = (await response.json()).message?.items || [];
-  return works.map(work => ({
-    title: work.title?.[0] || 'Bài báo chưa có tiêu đề',
-    publisher: work['container-title']?.[0] || 'Crossref',
-    year: work.published?.['date-parts']?.[0]?.[0] || '',
-    url: work.URL || `https://doi.org/${work.DOI}`,
-    summary: shortSummary(work.abstract, work.title?.[0]) || `Bài báo khoa học thuộc nguồn ${work['container-title']?.[0] || 'Crossref'}.`,
-  }));
+  return works.map(work => {
+    const abstractEnglish = escapeText(work.abstract);
+    return {
+      id: work.DOI || work.URL,
+      title: work.title?.[0] || 'Bài báo chưa có tiêu đề',
+      publisher: work['container-title']?.[0] || 'Crossref',
+      year: work.published?.['date-parts']?.[0]?.[0] || '',
+      url: work.URL || `https://doi.org/${work.DOI}`,
+      abstractEnglish,
+      originalLanguage: 'English',
+    };
+  }).filter(work => work.id && work.abstractEnglish.split(/\s+/).length >= 80).slice(0, 5);
 }
 
 async function coins() {
@@ -61,9 +78,8 @@ async function coins() {
 export default async function handler(req, res) {
   if (!isAuthenticated(req)) return res.status(401).json({ error: 'Cần đăng nhập để xem thông tin.' });
   const query = String(req.query.q || 'giáo dục tiểu học').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
-  const [headlines, videoIdeas, papers, coinData, facebook, youtube, tiktok, instagram] = await Promise.allSettled([
+  const [headlines, papers, coinData, facebook, youtube, tiktok, instagram] = await Promise.allSettled([
     news(query),
-    news(`site:youtube.com ${query}`),
     crossref(query),
     coins(),
     news(`site:facebook.com ${query}`),
@@ -72,12 +88,35 @@ export default async function handler(req, res) {
     news(`site:instagram.com ${query}`),
   ]);
   const value = item => item.status === 'fulfilled' ? item.value : [];
+  const seenSocial = new Set();
   const social = [
     ['Facebook', facebook], ['YouTube', youtube], ['TikTok', tiktok], ['Instagram', instagram],
-  ].flatMap(([platform, result]) => value(result).slice(0, 2).map(item => ({
-    ...item,
-    publisher: `${platform} · ${item.publisher}`,
-  })));
+  ].flatMap(([platform, result]) => value(result).slice(0, 3).map(item => ({ ...item, platform })))
+    .filter(item => {
+      const key = item.title.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (!key || seenSocial.has(key)) return false;
+      seenSocial.add(key);
+      return true;
+    }).slice(0, 8);
+
+  let paperAi = { enabled: false, reason: 'Chưa cấu hình OPENAI_API_KEY.' };
+  let enrichedPapers = value(papers);
+  if (process.env.OPENAI_API_KEY && enrichedPapers.length) {
+    try {
+      const summaries = await summarizePapersVietnamese(enrichedPapers);
+      const byId = new Map(summaries.items.map(item => [item.id, item]));
+      enrichedPapers = enrichedPapers.map(paper => ({ ...paper, ...byId.get(paper.id) }));
+      paperAi = { enabled: true, model: summaries.model, privacy: 'Chỉ gửi tiêu đề, tạp chí, năm và abstract công khai; store=false.' };
+    } catch (error) {
+      paperAi = { enabled: false, reason: `AI tạm thời không khả dụng: ${error.message}` };
+    }
+  }
+  const papersForClient = enrichedPapers.map(({ abstractEnglish, ...paper }) => ({
+    ...paper,
+    kind: 'paper',
+    summaryVi: paper.summaryVi || 'Chưa tạo được bản tóm tắt tiếng Việt. Thầy vẫn có thể mở bài gốc tiếng Anh để đọc abstract của nhà xuất bản.',
+    wordCount: Number(paper.wordCount || 0),
+  }));
   const stocks = [
     ['VN-Index', 'Toàn thị trường Việt Nam', 'https://www.tradingview.com/markets/stocks-vietnam/'],
     ['HOSE', 'Dữ liệu giao dịch niêm yết', 'https://www.hsx.vn/'],
@@ -88,8 +127,8 @@ export default async function handler(req, res) {
   return res.status(200).json({
     query,
     headlines: value(headlines),
-    videoIdeas: value(videoIdeas),
-    papers: value(papers),
+    papers: papersForClient,
+    paperAi,
     coins: value(coinData),
     social,
     stocks,

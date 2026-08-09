@@ -50,7 +50,8 @@ Tài khoản Google chung `hcmtranle@gmail.com` là tài khoản triển khai Ap
 - Giữ nguyên tên **TRUNG TÂM THÔNG TIN — Xu hướng, nguồn tham khảo & thị trường**.
 - Lọc tin theo chủ đề, hiển thị tít, nguồn và phần đọc nhanh.
 - Tin mạng xã hội lấy từ kết quả công khai mới thay vì chỉ đưa nút tìm kiếm.
-- Bài báo khoa học lấy metadata và abstract từ Crossref khi nguồn cung cấp.
+- Facebook, YouTube, TikTok và Instagram được gộp vào một widget có rút tít và tóm tắt; bỏ widget video trùng lặp.
+- Bài báo khoa học lấy metadata và abstract tiếng Anh từ Crossref; nếu đã cấu hình OpenAI, hệ thống tạo tóm tắt tiếng Việt khoảng 300 từ và giữ link bài gốc tiếng Anh.
 - Chạm vào tin sẽ mở trình đọc trong Dashboard; nút **Mở bài gốc** giữ đường dẫn nguồn.
 
 ### Ứng dụng
@@ -60,6 +61,8 @@ Trung tâm ứng dụng gồm ChatGPT, Claude, NotebookLM, Gemini, Google Drive,
 ### Nguồn dữ liệu
 
 Tab **Nguồn dữ liệu** ở thanh bên trái tập hợp ba liên kết đúng của dự án: Google Sheet công việc, Apps Script đồng bộ và thư mục `dashboard-web` trên GitHub. Liên kết Sheet và Apps Script được Apps Script tự nhận diện từ dự án đang chạy, không ghi tay; vì vậy thầy chỉ cần bấm **Đồng bộ** rồi mở nguồn cần kiểm tra.
+
+Nút **Mở Google Sheet** trong phần **Quản lý công việc** có liên kết dự phòng đã xác minh tới tệp `dashboard-cong-viec-co-thay`, trang `Công việc`: <https://docs.google.com/spreadsheets/d/1VD-CqNxP4H4YrFR14ee8a2JTAkZvuU72I00zR3ubSic>. Khi Apps Script đồng bộ thành công, Dashboard ưu tiên URL do chính nguồn đang chạy trả về.
 
 ### Tài chính
 
@@ -130,6 +133,7 @@ Cho lớp phân loại Gmail bằng AI:
 ```text
 OPENAI_API_KEY
 OPENAI_GMAIL_MODEL=gpt-5-mini
+OPENAI_PAPER_MODEL=gpt-5-mini
 ```
 
 Mỗi lần đồng bộ, hệ thống chỉ gửi người gửi, tiêu đề, trạng thái và tối đa 420 ký tự đoạn trích của 15 thư gần nhất; yêu cầu API đặt `store=false`. Không gửi toàn văn thư và AI chỉ gợi ý, không tự động gắn nhãn hay xóa thư.
@@ -184,7 +188,7 @@ Các kiểm thử hiện kiểm tra:
 ## 10. Giới hạn còn lại
 
 - Phân loại Gmail bằng AI chỉ hoạt động khi đã cấu hình `OPENAI_API_KEY`; nếu API lỗi, Dashboard tự quay về nhãn + trạng thái quan trọng/chưa đọc.
-- Tóm tắt tin hiện ưu tiên mô tả/abstract do nguồn cung cấp; chưa tải và gửi toàn văn mọi bài vào AI.
+- Tóm tắt bài báo chỉ dựa trên abstract công khai do Crossref cung cấp; bài không có abstract sẽ không được đề xuất để tránh AI suy diễn nội dung.
 - Khối ngoại SSI và XAUUSD GTC cần dịch vụ thu dữ liệu chạy liên tục bên ngoài Vercel.
 - API của TCBS, VPS, Yuanta và MBS chưa được dùng để đặt lệnh hoặc đọc danh mục. Giai đoạn hiện tại dùng SSI làm nguồn dữ liệu thị trường Việt Nam chính thức và chỉ đọc.
 
