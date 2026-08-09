@@ -33,6 +33,16 @@ const defaultSourceLinks = [
   { key: 'github', name: 'GitHub hcmtranle/chatgpt', description: 'Mã nguồn đúng · thư mục dashboard-web', url: 'https://github.com/hcmtranle/chatgpt/tree/main/dashboard-web' },
 ];
 
+const quickInsightTopics = [
+  { label: 'AI trong giáo dục tiểu học', value: 'trí tuệ nhân tạo giáo dục' },
+  { label: 'Giáo dục tiểu học', value: 'giáo dục tiểu học' },
+  { label: 'Bài báo khoa học giáo dục', value: 'nghiên cứu khoa học giáo dục' },
+  { label: 'Dòng tiền chứng khoán Việt Nam', value: 'thị trường tài chính Việt Nam' },
+  { label: 'Giá Bitcoin hôm nay', value: 'giá Bitcoin hôm nay' },
+  { label: 'Vàng XAUUSD hôm nay', value: 'vàng XAUUSD hôm nay' },
+  { label: 'Xu hướng TikTok giáo dục', value: 'xu hướng TikTok giáo dục' },
+];
+
 let tasks = JSON.parse(localStorage.getItem('dashboard-tasks') || 'null') || sampleTasks;
 let calendarEvents = [];
 let googleTasks = [];
@@ -196,7 +206,10 @@ function renderGoogleTasks() {
 
 function renderGmailDigest() {
   const list = $('#gmail-list');
-  $('#gmail-unread-count').textContent = Number(gmailDigest.unreadCount || 0);
+  const unreadCount = Number(gmailDigest.unreadCount || 0);
+  $('#gmail-unread-count').textContent = unreadCount;
+  $('#gmail-unread-badge').textContent = `${unreadCount} chưa đọc`;
+  $('#gmail-unread-badge').classList.toggle('has-unread', unreadCount > 0);
   $('#gmail-action-count').textContent = Number(gmailDigest.actionLabelCount || 0);
   $('.gmail-rule').textContent = gmailAi.enabled
     ? `Đã kết hợp nhãn Gmail + AI (${gmailAi.model || 'OpenAI'}). ${gmailAi.privacy || ''}`
@@ -234,8 +247,9 @@ function socialCards(items) {
   if (!normalized.length) return '<p class="hint">Chưa có nội dung mạng xã hội mới. Bấm Cập nhật sau khi đăng nhập.</p>';
   return normalized.map((item, index) => {
     const key = `social-${index}`;
+    const platformClass = String(item.platform || '').toLowerCase().replace(/[^a-z]/g, '');
     insightItems.set(key, item);
-    return `<button class="social-feature-row open-reader" data-insight-key="${key}"><span class="social-rank">${index + 1}</span><div><em>${escapeHtml(item.platform)}</em><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.summary || 'Bấm để đọc nhanh nội dung và mở nguồn gốc.')}</small></div><i>Đọc nhanh →</i></button>`;
+    return `<button class="social-feature-row platform-${escapeHtml(platformClass)} open-reader" data-insight-key="${key}"><span class="social-rank">${index + 1}</span><div><em>${escapeHtml(item.platform)}</em><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.summary || 'Bấm để đọc nhanh nội dung và mở nguồn gốc.')}</small></div><i>Đọc nhanh →</i></button>`;
   }).join('');
 }
 
@@ -248,17 +262,24 @@ function paperCards(items) {
   }).join('');
 }
 
+function renderQuickKeywords() {
+  const current = $('#insight-topic').value;
+  $('#keyword-list').innerHTML = quickInsightTopics.map(topic => `<button class="keyword-chip ${topic.value === current ? 'active' : ''}" data-topic="${escapeHtml(topic.value)}">🔑 ${escapeHtml(topic.label)}</button>`).join('');
+}
+
 function renderInsights() {
   const empty = '<p class="hint">Chưa có dữ liệu. Bấm Cập nhật sau khi đăng nhập.</p>';
   insightItems = new Map();
+  renderQuickKeywords();
   if (!insights) {
-    ['#trend-list', '#paper-list', '#social-list', '#coin-table', '#stock-table'].forEach(selector => { $(selector).innerHTML = empty; });
+    ['#trend-list', '#paper-list', '#social-list', '#coin-table', '#coin-news-list', '#stock-table'].forEach(selector => { $(selector).innerHTML = empty; });
     return;
   }
   $('#trend-list').innerHTML = sourceCards(insights.headlines || [], 'headline');
   $('#paper-list').innerHTML = paperCards(insights.papers || []);
   $('#social-list').innerHTML = socialCards(insights.social || []);
   $('#coin-table').innerHTML = (insights.coins || []).map(coin => `<a class="market-row" href="${safeUrl(coin.url)}" target="_blank" rel="noopener"><b>${escapeHtml(coin.symbol)}</b><span>$${Number(coin.price).toLocaleString('en-US', { maximumFractionDigits: 2 })}</span><em class="${coin.change >= 0 ? 'up' : 'down'}">${coin.change >= 0 ? '▲' : '▼'} ${Math.abs(coin.change).toFixed(2)}%</em><small>Mở giá ↗</small></a>`).join('') || empty;
+  $('#coin-news-list').innerHTML = sourceCards(insights.cryptoNews || [], 'crypto');
   $('#stock-table').innerHTML = (insights.stocks || []).map(stock => `<a class="market-row stock" href="${safeUrl(stock.url)}" target="_blank" rel="noopener"><b>${escapeHtml(stock.symbol)}</b><span>${escapeHtml(stock.note)}</span><small>Mở dữ liệu sống ↗</small></a>`).join('') || empty;
 }
 
@@ -318,19 +339,21 @@ function renderSourceLinks() {
   }).join('');
   const sheet = sourceLinks.find(source => source.key === 'sheet');
   const sheetUrl = safeUrl(sheet?.url);
-  const sheetLink = $('#open-sheet-link');
   const enabled = sheetUrl !== '#';
-  sheetLink.href = enabled ? sheetUrl : '#';
-  sheetLink.classList.toggle('disabled', !enabled);
-  sheetLink.setAttribute('aria-disabled', String(!enabled));
-  sheetLink.toggleAttribute('target', enabled);
-  if (enabled) {
-    sheetLink.target = '_blank';
-    sheetLink.rel = 'noopener';
-  } else {
-    sheetLink.removeAttribute('rel');
-  }
-  sheetLink.textContent = enabled ? '▦ Mở Google Sheet ↗' : 'Đồng bộ để mở Sheet';
+  ['#open-sheet-link', '#top-sheet-link'].forEach((selector, index) => {
+    const sheetLink = $(selector);
+    sheetLink.href = enabled ? sheetUrl : '#';
+    sheetLink.classList.toggle('disabled', !enabled);
+    sheetLink.setAttribute('aria-disabled', String(!enabled));
+    sheetLink.toggleAttribute('target', enabled);
+    if (enabled) {
+      sheetLink.target = '_blank';
+      sheetLink.rel = 'noopener';
+    } else {
+      sheetLink.removeAttribute('rel');
+    }
+    sheetLink.textContent = enabled ? (index ? '▦ Mở Sheet ↗' : '▦ Mở Google Sheet ↗') : 'Đồng bộ để mở Sheet';
+  });
 }
 
 function openApp(app) {
@@ -774,8 +797,16 @@ $$('[data-close-dialog]').forEach(button => button.addEventListener('click', () 
 
 ['#search', '#owner-filter', '#status-filter'].forEach(selector => $(selector).addEventListener('input', render));
 $('#sync-btn').addEventListener('click', event => syncDashboard({ button: event.currentTarget }));
+$('#refresh-gmail-btn').addEventListener('click', event => syncDashboard({ button: event.currentTarget }));
 $('#refresh-insights').addEventListener('click', loadInsights);
-$('#insight-topic').addEventListener('change', loadInsights);
+$('#insight-topic').addEventListener('change', () => { renderQuickKeywords(); loadInsights(); });
+$('#keyword-list').addEventListener('click', event => {
+  const button = event.target.closest('.keyword-chip');
+  if (!button) return;
+  $('#insight-topic').value = button.dataset.topic;
+  renderQuickKeywords();
+  loadInsights();
+});
 $('#analyze-market-btn').addEventListener('click', loadMarketAnalysis);
 $('#refresh-vn-market').addEventListener('click', loadVnMarket);
 $('#vn-market-index').addEventListener('change', loadVnMarket);

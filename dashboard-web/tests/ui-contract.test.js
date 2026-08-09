@@ -45,3 +45,18 @@ test('dashboard branding is dedicated to Cô Thu Hương', async () => {
   assert.match(html, /<h1>Dashboard Cô Thu Hương<\/h1>/);
   assert.doesNotMatch(html, /Dashboard Cô Thu Hương &amp; Thầy Tạo|Dashboard Cô Thu Hương & Thầy Tạo/);
 });
+
+test('reference dashboard conveniences are available without duplicating widgets', async () => {
+  const [html, script] = await Promise.all([
+    readFile(new URL('index.html', root), 'utf8'),
+    readFile(new URL('app.js', root), 'utf8'),
+  ]);
+  assert.match(html, /id="top-sheet-link"/);
+  assert.match(html, /id="gmail-unread-badge"/);
+  assert.match(html, /id="keyword-list"/);
+  assert.match(html, /id="coin-news-list"/);
+  assert.match(html, /THÔNG TIN TÀI CHÍNH/);
+  assert.match(script, /quickInsightTopics/);
+  assert.match(script, /insights\.cryptoNews/);
+  assert.equal((html.match(/id="social-list"/g) || []).length, 1);
+});

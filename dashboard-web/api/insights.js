@@ -34,7 +34,7 @@ function rssItems(xml, limit = 5) {
 
 async function news(query) {
   const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=vi&gl=VN&ceid=VN:vi`;
-  const response = await fetch(url, { headers: { 'User-Agent': 'Dashboard-Co-Huong-Thay-Tao/1.0' } });
+  const response = await fetch(url, { headers: { 'User-Agent': 'Dashboard-Co-Thu-Huong/1.0' } });
   if (!response.ok) throw new Error(`Google News trả về ${response.status}`);
   return rssItems(await response.text());
 }
@@ -50,7 +50,7 @@ async function crossref(query) {
   const until = new Date().toISOString().slice(0, 10);
   const filter = `type:journal-article,from-pub-date:2021-01-01,until-pub-date:${until}`;
   const url = `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(researchQuery(query))}&filter=${encodeURIComponent(filter)}&rows=40&sort=relevance&order=desc&mailto=hcmtranle@gmail.com`;
-  const response = await fetch(url, { headers: { 'User-Agent': 'Dashboard-Co-Huong-Thay-Tao/1.0 (mailto:hcmtranle@gmail.com)' } });
+  const response = await fetch(url, { headers: { 'User-Agent': 'Dashboard-Co-Thu-Huong/1.0 (mailto:hcmtranle@gmail.com)' } });
   if (!response.ok) throw new Error(`Crossref trả về ${response.status}`);
   const works = (await response.json()).message?.items || [];
   return works.map(work => {
@@ -78,10 +78,11 @@ async function coins() {
 export default async function handler(req, res) {
   if (!isAuthenticated(req)) return res.status(401).json({ error: 'Cần đăng nhập để xem thông tin.' });
   const query = String(req.query.q || 'giáo dục tiểu học').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
-  const [headlines, papers, coinData, facebook, youtube, tiktok, instagram] = await Promise.allSettled([
+  const [headlines, papers, coinData, cryptoNews, facebook, youtube, tiktok, instagram] = await Promise.allSettled([
     news(query),
     crossref(query),
     coins(),
+    news('Bitcoin Ethereum crypto thị trường hôm nay'),
     news(`site:facebook.com ${query}`),
     news(`site:youtube.com ${query}`),
     news(`site:tiktok.com ${query}`),
@@ -130,6 +131,7 @@ export default async function handler(req, res) {
     papers: papersForClient,
     paperAi,
     coins: value(coinData),
+    cryptoNews: value(cryptoNews).slice(0, 4),
     social,
     stocks,
     refreshedAt: new Date().toISOString(),
