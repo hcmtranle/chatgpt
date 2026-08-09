@@ -1,5 +1,5 @@
 /**
- * API DỮ LIỆU HAI CHIỀU CHO DASHBOARD CÔ THU HƯƠNG & THẦY TẠO
+ * API DỮ LIỆU HAI CHIỀU CHO DASHBOARD CÔ THU HƯƠNG
  *
  * Dán tệp này vào dự án Apps Script gắn với Google Sheet.
  * Bật Advanced Google service "Tasks API" trước khi triển khai.

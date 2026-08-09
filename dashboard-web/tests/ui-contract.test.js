@@ -38,3 +38,10 @@ test('manual task entry links to the verified source spreadsheet', async () => {
   const script = await readFile(new URL('app.js', root), 'utf8');
   assert.match(script, /docs\.google\.com\/spreadsheets\/d\/1VD-CqNxP4H4YrFR14ee8a2JTAkZvuU72I00zR3ubSic/);
 });
+
+test('dashboard branding is dedicated to Cô Thu Hương', async () => {
+  const html = await readFile(new URL('index.html', root), 'utf8');
+  assert.match(html, /<title>Dashboard Cô Thu Hương<\/title>/);
+  assert.match(html, /<h1>Dashboard Cô Thu Hương<\/h1>/);
+  assert.doesNotMatch(html, /Dashboard Cô Thu Hương &amp; Thầy Tạo|Dashboard Cô Thu Hương & Thầy Tạo/);
+});

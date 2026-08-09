@@ -3,19 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Dashboard điều hành công việc của cô và thầy" />
-    <title>Dashboard Cô Thu Hương & Thầy Tạo</title>
+    <meta name="description" content="Dashboard điều hành công việc của Cô Thu Hương" />
+    <title>Dashboard Cô Thu Hương</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">HT</span><div><b>Cô Hương & Thầy Tạo</b><small>Không gian điều hành</small></div></div>
+      <div class="brand"><span class="brand-mark">TH</span><div><b>Cô Thu Hương</b><small>Không gian điều hành</small></div></div>
       <nav><a class="active" href="#overview">Tổng quan</a><a href="#focus">Việc ưu tiên</a><a href="#week">Lịch tuần</a><a href="#google-tasks">Google Tasks</a><a href="#gmail">Gmail</a><a href="#insights">Xu hướng</a><a href="#market-lab">Tài chính</a><a href="#apps">Ứng dụng</a><a href="#sources">Nguồn dữ liệu</a><a href="#goals">Mục tiêu tháng</a></nav>
       <div class="sidebar-note"><span>TRẠNG THÁI HÔM NAY</span><strong id="sidebar-message">Đang cập nhật</strong></div>
     </aside>
     <div class="app-shell">
       <header class="topbar">
-        <div><p class="eyebrow" id="today-label">—</p><h1>Dashboard Cô Thu Hương & Thầy Tạo</h1><p class="subtitle" id="data-status">Dữ liệu cục bộ trên thiết bị này</p></div>
+        <div><p class="eyebrow" id="today-label">—</p><h1>Dashboard Cô Thu Hương</h1><p class="subtitle" id="data-status">Dữ liệu cục bộ trên thiết bị này</p></div>
         <div class="toolbar"><button class="icon-button" id="export-btn" title="Xuất dữ liệu">⇩</button><label class="icon-button" title="Nhập dữ liệu">⇧<input id="import-input" type="file" accept="application/json" /></label><button class="secondary" id="sync-btn">Đồng bộ</button><button class="primary" id="add-task-btn">+ Thêm công việc</button></div>
       </header>
       <main>
@@ -52,7 +52,7 @@
     <dialog id="login-dialog"><form id="login-form"><div class="dialog-heading"><h2>Đăng nhập Dashboard</h2></div><p class="hint">Nhập mật khẩu riêng của thầy cô để mở dữ liệu Google.</p><label>Mật khẩu<input id="dashboard-password" name="password" type="password" autocomplete="current-password" required /></label><p id="login-error" class="login-error" aria-live="polite"></p><div class="dialog-actions"><button class="primary" type="submit">Mở Dashboard</button></div></form></dialog>
     <section id="app-viewer" class="app-viewer" hidden><header><button class="secondary" id="app-home-btn">⌂ Trang chủ</button><div><p class="section-kicker">TRUNG TÂM ỨNG DỤNG</p><h2 id="app-viewer-title">Ứng dụng</h2></div><a class="primary button-link" id="app-external-link" href="#" target="_blank" rel="noopener">Mở tab riêng ↗</a></header><p class="app-frame-note">Nếu dịch vụ không hiển thị bên dưới, đó là do trang đích chặn nhúng; hãy dùng “Mở tab riêng”.</p><iframe id="app-frame" title="Ứng dụng được nhúng" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe></section>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-    <footer>© Thu Huong & ChatGPT · ☎ +84903662768 · ✉ hcmtranle@gmail.com</footer>
+    <footer>© Cô Thu Hương & ChatGPT · ☎ +84903662768 · ✉ hcmtranle@gmail.com</footer>
     <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-market-overview.js"></script>
     <script src="app.js"></script>
   </body>

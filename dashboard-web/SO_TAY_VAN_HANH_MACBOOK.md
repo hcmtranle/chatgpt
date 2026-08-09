@@ -1,4 +1,4 @@
-# Sổ tay vận hành Dashboard Cô Thu Hương & Thầy Tạo
+# Sổ tay vận hành Dashboard Cô Thu Hương
 
 > Cập nhật: 07/08/2026
 > Website đúng: <https://dashboardcunghotro.vercel.app/>

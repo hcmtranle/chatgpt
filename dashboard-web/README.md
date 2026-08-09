@@ -1,4 +1,4 @@
-# Dashboard Cô Thu Hương & Thầy Tạo
+# Dashboard Cô Thu Hương
 
 Mã nguồn của [dashboardcunghotro.vercel.app](https://dashboardcunghotro.vercel.app/), triển khai từ thư mục `dashboard-web` trên Vercel.
 
